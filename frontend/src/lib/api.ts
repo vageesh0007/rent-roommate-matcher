@@ -1,0 +1,33 @@
+export type User = { id: string; name: string; email: string }
+export type AuthResponse = { token: string; user: User }
+
+const USE_MOCK = true
+const BASE = "http://localhost:5001/api/auth"
+
+export async function signup(name: string, email: string, password: string): Promise<AuthResponse> {
+  if (USE_MOCK) {
+    return { token: "mock-token", user: { id: "1", name, email } }
+  }
+  const res = await fetch(`${BASE}/signup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password }),
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error)
+  return data
+}
+
+export async function login(email: string, password: string): Promise<AuthResponse> {
+  if (USE_MOCK) {
+    return { token: "mock-token", user: { id: "1", name: "Riya", email } }
+  }
+  const res = await fetch(`${BASE}/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error)
+  return data
+}
