@@ -1,7 +1,7 @@
 export type User = { id: string; name: string; email: string }
 export type AuthResponse = { token: string; user: User }
 
-const USE_MOCK = true
+const USE_MOCK = false
 const BASE = "http://localhost:5001/api/auth"
 
 export async function signup(name: string, email: string, password: string): Promise<AuthResponse> {
@@ -14,7 +14,7 @@ export async function signup(name: string, email: string, password: string): Pro
     body: JSON.stringify({ name, email, password }),
   })
   const data = await res.json()
-  if (!res.ok) throw new Error(data.error)
+  if (!res.ok) throw new Error(data.error ?? data.message ?? "Kuch galat ho gaya")
   return data
 }
 
@@ -28,6 +28,6 @@ export async function login(email: string, password: string): Promise<AuthRespon
     body: JSON.stringify({ email, password }),
   })
   const data = await res.json()
-  if (!res.ok) throw new Error(data.error)
+  if (!res.ok) throw new Error(data.error ?? data.message ?? "Kuch galat ho gaya")
   return data
 }
