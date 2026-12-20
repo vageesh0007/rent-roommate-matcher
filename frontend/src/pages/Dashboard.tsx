@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react"
-import type { User } from "../lib/api"
+import { getMe, type User } from "../lib/api"
 
 export default function Dashboard() {
   const navigate = useNavigate()
@@ -12,8 +12,12 @@ export default function Dashboard() {
       navigate("/login")
       return
     }
-    // Mock user (backend /api/auth/me ka real call Integration step me lagega)
-    setUser({ id: "1", name: "Riya", email: "riya@mail.com" })
+    getMe(token)
+      .then(setUser)
+      .catch(() => {
+        localStorage.removeItem("token")
+        navigate("/login")
+      })
   }, [navigate])
 
   const logout = () => {
@@ -21,7 +25,7 @@ export default function Dashboard() {
     navigate("/login")
   }
 
-  if (!user) return null
+  if (!user) return <p className="p-8">Loading...</p>
 
   return (
     <div className="max-w-2xl mx-auto p-8 space-y-4">
