@@ -1,3 +1,4 @@
+import "dotenv/config"
 import authRouter from "./routes/auth"
 
 import express from "express"
