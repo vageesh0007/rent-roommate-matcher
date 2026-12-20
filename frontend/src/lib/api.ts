@@ -31,3 +31,15 @@ export async function login(email: string, password: string): Promise<AuthRespon
   if (!res.ok) throw new Error(data.error ?? data.message ?? "Kuch galat ho gaya")
   return data
 }
+
+export async function getMe(token: string): Promise<User> {
+  if (USE_MOCK) {
+    return { id: "1", name: "Riya", email: "riya@mail.com" }
+  }
+  const res = await fetch(`${BASE}/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error ?? data.message ?? "Kuch galat ho gaya")
+  return data.user
+}
