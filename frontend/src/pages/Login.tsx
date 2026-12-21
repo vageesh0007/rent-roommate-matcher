@@ -1,13 +1,13 @@
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { useState } from "react"
 import { login } from "../lib/api"
 
 const schema = z.object({
-    email: z.email("vageeshupadhyay007@gmail.com"),
-  password: z.string().min(6, "Ansh@123"),
+  email: z.email("Please enter a valid email"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
 })
 type FormData = z.infer<typeof schema>
 
@@ -46,11 +46,29 @@ export default function Login() {
       />
       {errors.password && <p className="text-red-500 text-sm">{errors.password.message}</p>}
 
-      {serverError && <p className="text-red-500 text-sm">{serverError}</p>}
+      {serverError && (
+        <div className="border border-red-300 bg-red-50 p-3 rounded space-y-1">
+          <p className="text-red-600 text-sm">{serverError}</p>
+          <p className="text-sm">
+            Login failed? If you don't have an account, please{" "}
+            <Link to="/signup" className="underline font-semibold">
+              sign up
+            </Link>
+            .
+          </p>
+        </div>
+      )}
 
       <button disabled={isSubmitting} className="w-full bg-slate-800 text-white p-2 rounded">
-        {isSubmitting ? "Ruko..." : "Login"}
+        {isSubmitting ? "Logging in..." : "Login"}
       </button>
+
+      <p className="text-sm">
+        Don't have an account?{" "}
+        <Link to="/signup" className="underline">
+          Sign up
+        </Link>
+      </p>
     </form>
   )
 }
