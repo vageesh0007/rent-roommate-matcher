@@ -14,9 +14,18 @@ export type Profile = {
   guestPolicy: "rare" | "sometimes" | "often"
 }
 
+export type Match = {
+  user: { id: string; name: string }
+  score: number
+  profile: Omit<Profile, "userId">
+}
+
 const USE_MOCK = false
+const USE_MOCK_MATCHES = true // backend /api/matches merge hone par false karo
+
 const BASE = "http://localhost:5001/api/auth"
 const PROFILE_BASE = "http://localhost:5001/api/profile"
+const MATCHES_BASE = "http://localhost:5001/api/matches"
 
 let mockProfile: Profile | null = null
 
@@ -92,4 +101,44 @@ export async function saveProfile(token: string, profile: Profile): Promise<Prof
   const data = await res.json()
   if (!res.ok) throw new Error(errorMessage(data))
   return data.profile
+}
+
+export async function getMatches(token: string): Promise<Match[]> {
+  if (USE_MOCK_MATCHES) {
+    return [
+      {
+        user: { id: "2", name: "Aman" },
+        score: 85,
+        profile: {
+          budgetMin: 5000, budgetMax: 12000, area: "Gomti Nagar",
+          sleepType: "early", cleanliness: 4, food: "veg",
+          smoking: false, drinking: false, guestPolicy: "sometimes",
+        },
+      },
+      {
+        user: { id: "3", name: "Sneha" },
+        score: 58,
+        profile: {
+          budgetMin: 7000, budgetMax: 15000, area: "Aliganj",
+          sleepType: "night", cleanliness: 3, food: "nonveg",
+          smoking: false, drinking: true, guestPolicy: "often",
+        },
+      },
+      {
+        user: { id: "4", name: "Rohit" },
+        score: 30,
+        profile: {
+          budgetMin: 4000, budgetMax: 8000, area: "Indira Nagar",
+          sleepType: "night", cleanliness: 2, food: "nonveg",
+          smoking: true, drinking: true, guestPolicy: "rare",
+        },
+      },
+    ]
+  }
+  const res = await fetch(MATCHES_BASE, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(errorMessage(data))
+  return data.matches
 }
