@@ -176,3 +176,61 @@ Errors: `401` (`{ "error": "Login required" }` or `{ "error": "Invalid token" }`
 { "error": "message" }
 ```
 Status codes: `400` validation, `401` auth, `409` conflict, `500` server error.
+
+---
+
+## Listings
+
+All listing endpoints need `Authorization: Bearer <token>`.
+
+Listing object:
+```json
+{
+  "id": "cuid",
+  "ownerId": "userId",
+  "owner": { "id": "userId", "name": "Riya" },
+  "title": "Single room near metro",
+  "rent": 7000,
+  "area": "Gomti Nagar",
+  "address": "12, Vibhuti Khand",
+  "amenities": ["WiFi", "AC"],
+  "photoUrl": null,
+  "createdAt": "2026-12-23T10:00:00.000Z",
+  "updatedAt": "2026-12-23T10:00:00.000Z"
+}
+```
+
+| Method and path | Success response |
+|---|---|
+| `GET /api/listings?area=gomti` | `200 { "listings": [ ... ] }`, newest first; `area` is optional, partial, case-insensitive |
+| `GET /api/listings/mine` | `200 { "listings": [ ... ] }` |
+| `POST /api/listings` | `201 { "listing": { ... } }` |
+| `PUT /api/listings/:id` | `200 { "listing": { ... } }` |
+| `DELETE /api/listings/:id` | `200 { "message": "Listing deleted" }` |
+
+Request body for POST and PUT (all fields are sent in both):
+```json
+{
+  "title": "Single room near metro",
+  "rent": 7000,
+  "area": "Gomti Nagar",
+  "address": "12, Vibhuti Khand",
+  "amenities": ["WiFi", "AC"],
+  "photoUrl": null
+}
+```
+
+Validation:
+- `title`: 3 to 100 characters
+- `rent`: integer greater than 0
+- `area`: 2 to 100 characters
+- `address`: 5 to 200 characters
+- `amenities`: array of strings (can be empty)
+- `photoUrl`: `null` or a URL starting with `http://` or `https://`
+
+Rules:
+- `ownerId` always comes from the token, never from the body.
+- Only the owner can update or delete a listing.
+- `email` and `passwordHash` are never returned.
+
+Errors (`{ "error": "message" }`): `400` validation, `401` auth, `403` not the owner, `404` listing not found.
