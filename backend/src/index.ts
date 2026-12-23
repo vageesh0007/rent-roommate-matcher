@@ -1,6 +1,8 @@
+
 import "dotenv/config"
 import authRouter from "./routes/auth"
 import profileRouter from "./routes/profile"
+import matchesRouter from "./routes/matches"
 
 import express from "express"
 import cors from "cors"
@@ -11,6 +13,7 @@ app.use(express.json())
 
 app.use("/api/auth", authRouter)
 app.use("/api/profile", profileRouter)
+app.use("/api/matches", matchesRouter)
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" })
